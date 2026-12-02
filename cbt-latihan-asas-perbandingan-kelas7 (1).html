@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBT Latihan ASAS - Perbandingan Kelas VII | BPK PENABUR</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1f2937;--pr:#2563eb;--ok:#16a34a;--no:#dc2626;--bd:#d1d5db}
+@media (prefers-color-scheme:dark){:root{--bg:#111827;--card:#1f2937;--tx:#f3f4f6;--bd:#4b5563}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px}
+h1{font-size:1.25rem;margin:0 0 4px}
+input[type=text],textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font-size:1rem;background:var(--card);color:var(--tx);margin-top:4px;font-family:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;font-size:1rem;background:var(--pr);color:#fff}
+button.sec{background:#6b7280}
+button.ok{background:var(--ok)}
+#bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:8px 12px}
+#bar .in{max-width:820px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#timer{font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums}
+#timer.low{color:var(--no)}
+#nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#nav a{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd);border-radius:6px;font-size:.8rem;text-decoration:none;color:var(--tx)}
+#nav a.done{background:var(--pr);color:#fff;border-color:var(--pr)}
+.q{scroll-margin-top:110px}
+.q .t{font-weight:600;margin-bottom:8px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;margin:6px 0;cursor:pointer}
+.opt input{margin-top:4px}
+.opt.right{background:#dcfce7;border-color:var(--ok);color:#14532d}
+.opt.wrong{background:#fee2e2;border-color:var(--no);color:#7f1d1d}
+.exp{margin-top:8px;padding:8px 10px;border-left:4px solid var(--pr);background:rgba(37,99,235,.08);border-radius:4px;font-size:.92rem}
+.score{font-size:2.4rem;font-weight:800;text-align:center;color:var(--pr)}
+.hide{display:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.8rem;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+svg{max-width:100%;height:auto;margin:6px 0}
+svg text{fill:var(--tx);font-size:11px}
+svg .ln{stroke:var(--tx);fill:none;stroke-width:1.5}
+.promo{border:2px solid var(--pr)}
+.promo h3{margin:0 0 6px;font-size:1.05rem}
+.promo .it{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;margin:8px 0;font-size:.95rem}
+@media print{#bar,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<div id="bar" class="hide"><div class="in">
+  <div><b id="who"></b></div>
+  <div>⏱ Sisa waktu: <span id="timer">90:00</span></div>
+  <div id="prog" style="font-size:.9rem"></div>
+</div><div class="in" style="display:block"><div id="nav"></div></div></div>
+
+<div class="wrap">
+  <div id="start" class="card">
+    <h1>CBT Latihan ASAS — Perbandingan</h1>
+    <div><b>BPK PENABUR</b> · Matematika Kelas VII · 20 Pilihan Ganda + 1 Uraian · Waktu 90 menit</div>
+    <p style="margin:12px 0 4px">Nama lengkap</p>
+    <input type="text" id="nama" placeholder="Nama kamu">
+    <p style="margin:12px 0 4px">Kelas / Sekolah</p>
+    <input type="text" id="sekolah" placeholder="Contoh: VII A - BPK PENABUR (nama cabang)">
+    <p style="font-size:.9rem">Jawaban tersimpan otomatis di perangkat ini. Waktu terus berjalan walau halaman ditutup. Setelah selesai, tekan <b>Simpan &amp; Lihat Nilai</b>.</p>
+    <div class="row"><button id="btnStart">Mulai Ujian</button></div>
+  </div>
+
+  <div id="exam" class="hide">
+    <div id="qs"></div>
+    <div class="card noprint">
+      <div id="warn" style="margin-bottom:8px"></div>
+      <button class="ok" id="btnSave">💾 Simpan &amp; Lihat Nilai</button>
+    </div>
+  </div>
+
+  <div id="result" class="hide">
+    <div class="card">
+      <div style="text-align:center">Nilai akhir</div>
+      <div class="score" id="skor">0</div>
+      <div id="rinci" style="text-align:center"></div>
+      <div id="saved" style="text-align:center;margin-top:6px;color:var(--ok);font-weight:600"></div>
+      <div class="row noprint" style="justify-content:center">
+        <button id="btnWA">Kirim ke WhatsApp</button>
+        <button class="sec" onclick="window.print()">Cetak / PDF</button>
+        <button class="sec" id="btnReset">Ulangi dari awal</button>
+      </div>
+    </div>
+    <div class="card promo noprint">
+      <h3>🌱 Terima kasih sudah berlatih!</h3>
+      <div>Latihan ini disiapkan oleh <b>damping.asia</b>, aplikasi untuk memahami perkembangan anak lewat data, bukan asumsi. Baca pembahasan di bawah, lalu lanjutkan belajarnya bersama kami.</div>
+      <div class="it"><b>Mau latihan soal lainnya?</b> Chat Miss Rahma lewat WhatsApp, sebutkan mata pelajaran dan kelasmu.<div class="row"><button id="btnP0">Minta latihan soal lain</button></div></div>
+      <div class="it"><b>damping.asia</b> — mau tahu perkembangan belajar dan perilaku anak dengan lebih jelas? Kenali Damping bersama orang tua atau gurumu.<div class="row"><button id="btnP1">Kenali damping.asia</button></div></div>
+    </div>
+    <h2 style="font-size:1.1rem">Pembahasan</h2>
+    <div id="review"></div>
+  </div>
+</div>
+
+<script>
+// [soal, A, B, C, D, indeksBenar(0-3), pembahasan, svg(opsional)]
+var DENAH='<svg viewBox="0 0 230 110" width="260" role="img" aria-label="Denah kantor"><text x="30" y="12">2 cm</text><text x="85" y="12">3 cm</text><text x="150" y="12">2 cm</text><rect class="ln" x="10" y="20" width="140" height="60"/><line class="ln" x1="50" y1="20" x2="50" y2="80"/><line class="ln" x1="110" y1="20" x2="110" y2="80"/><line class="ln" x1="10" y1="60" x2="150" y2="60"/><text x="160" y="45">2 cm</text><text x="160" y="72">1 cm</text><text x="14" y="44" style="font-size:9px">R. Tamu</text><text x="58" y="44" style="font-size:9px">R. Kepala</text><text x="116" y="44" style="font-size:9px">R. Rapat</text><text x="14" y="74" style="font-size:9px">Gudang</text><text x="58" y="74" style="font-size:9px">R. Unit 1</text><text x="116" y="74" style="font-size:9px">R. Unit 2</text><text x="10" y="100">Skala 1 : 500</text></svg>';
+var PG=[
+["Perbandingan uang Putri dengan uang Putra adalah 3 : 5. Jumlah uang mereka Rp 96.000. Uang Putri adalah ….","Rp 30.000","Rp 40.000","Rp 36.000","Rp 60.000",2,"3 + 5 = 8 bagian. 96.000 : 8 = 12.000. Uang Putri = 3 x 12.000 = Rp 36.000."],
+["Suatu pekerjaan dapat diselesaikan oleh 24 orang dalam waktu 30 hari. Jika dikerjakan oleh 18 orang, maka akan selesai dalam … hari.","36","40","45","50",1,"Berbalik nilai. 24 x 30 = 720. 720 : 18 = 40 hari."],
+["Dalam suatu perlombaan lari, sebanyak 35 orang dari 80 peserta berhasil menyelesaikan perlombaan. Banyak peserta yang berhasil dibandingkan dengan banyak peserta keseluruhan adalah ….","7 : 9","9 : 16","16 : 7","7 : 16",3,"35 : 80, dibagi 5 menjadi 7 : 16."],
+["Perbandingan kelereng Lia dan Ali adalah 7 : 3, sedangkan selisihnya 32. Jumlah kelereng mereka adalah ….","70","90","80","100",2,"Selisih 7 - 3 = 4 bagian = 32, jadi 1 bagian = 8. Jumlah 10 bagian = 80."],
+["Reta memiliki pita sepanjang 0,4 m dan Rita memiliki pita 1.600 cm. Perbandingan panjang pita Reta dan Rita adalah ….","1 : 40","1 : 400","1 : 25","1 : 16",0,"0,4 m = 40 cm. 40 : 1.600 = 1 : 40."],
+["Pada kegiatan berbagi coklat, sebungkus coklat akan dibagikan kepada 60 anak, setiap anak mendapat 5 coklat. Jika coklat itu dibagikan kepada 25 anak, banyak coklat yang diperoleh setiap anak adalah ….","10 coklat","12 coklat","15 coklat","20 coklat",1,"Berbalik nilai. 60 x 5 = 300 coklat. 300 : 25 = 12 coklat."],
+["Harga 12 kg kedelai adalah Rp 108.000. Harga 7 kg kedelai sejenis adalah ….","Rp 54.000","Rp 72.000","Rp 81.000","Rp 63.000",3,"Senilai. 108.000 : 12 = 9.000 per kg. 7 x 9.000 = Rp 63.000."],
+["Uang Sinta dibanding uang Santi adalah 3 : 2. Sementara itu, uang Santi dibanding uang Sinto adalah 4 : 5. Jika jumlah uang mereka Rp 90.000, selisih uang Sinta dan Sinto adalah ….","Rp 6.000","Rp 8.000","Rp 10.000","Rp 12.000",0,"Sinta : Santi = 3 : 2 = 6 : 4. Santi : Sinto = 4 : 5. Maka Sinta : Santi : Sinto = 6 : 4 : 5, jumlah 15 bagian. 90.000 : 15 = 6.000. Sinta = 36.000, Sinto = 30.000, selisih = Rp 6.000."],
+["Seorang tukang jahit mendapat pesanan menjahit kaos. Ia hanya mampu menjahit 150 potong dalam 5 hari. Bila ia bekerja selama 3 minggu, tukang jahit tersebut dapat menghasilkan ….","630 potong kaos","600 potong kaos","560 potong kaos","650 potong kaos",0,"Senilai. 150 : 5 = 30 potong per hari. 3 minggu = 21 hari. 21 x 30 = 630 potong."],
+["Sebuah bangunan dapat diselesaikan selama 30 hari dengan 60 pekerja. Karena sesuatu hal pekerjaan itu harus selesai dalam waktu 20 hari. Banyak pekerja yang dibutuhkan adalah ….","80 pekerja","90 pekerja","100 pekerja","120 pekerja",1,"Berbalik nilai. 60 x 30 = 1.800. 1.800 : 20 = 90 pekerja."],
+["Sebuah mobil menempuh jarak 180 km dalam waktu 2,5 jam. Jarak yang ditempuh mobil tersebut dalam waktu 4 jam dengan kecepatan yang sama adalah ….","270 km","300 km","320 km","288 km",3,"Kecepatan = 180 : 2,5 = 72 km/jam. Jarak 4 jam = 72 x 4 = 288 km."],
+["Di antara perbandingan berikut yang senilai dengan 4 : 3 adalah ….","30 menit : 1 jam","2 jam : 90 menit","60 cm : 1 m","4 hari : 1 minggu",1,"2 jam = 120 menit. 120 : 90 = 4 : 3. Pilihan lain: 1 : 2, 3 : 5, dan 4 : 7."],
+["Seorang pedagang mampu menjual 20 botol sirup dengan harga Rp 160.000. Pada minggu berikutnya sirup yang terjual 4 lusin. Jumlah uang hasil penjualan sirup tersebut adalah ….","Rp 360.000","Rp 392.000","Rp 384.000","Rp 400.000",2,"Satu botol = 160.000 : 20 = 8.000. 4 lusin = 48 botol. 48 x 8.000 = Rp 384.000."],
+["Jarak kota P dan kota Q adalah 150 km. Jarak pada peta antara kota P dan kota Q jika digambarkan pada peta berskala 1 : 2.500.000 adalah ….","6 cm","5 cm","4,8 cm","7,5 cm",0,"150 km = 15.000.000 cm. 15.000.000 : 2.500.000 = 6 cm."],
+["Pada sebuah peta tertulis skala 1 : 3.500.000. Jika jarak kota A dan kota B pada peta tersebut 4 cm, maka jarak sebenarnya antara kota A dan kota B adalah ….","140 km","135 km","120 km","150 km",0,"4 x 3.500.000 = 14.000.000 cm = 140 km."],
+["Diketahui gambar sebuah bangunan dengan skala 1 : 25.000. Jika jarak dua titik sebenarnya adalah 750 meter, maka jarak dua titik pada gambar adalah ….","2,5 cm","3 cm","3,5 cm","4 cm",1,"750 m = 75.000 cm. 75.000 : 25.000 = 3 cm."],
+["Jarak stasiun Kiender dan Manggarai sebenarnya adalah 4,5 km. Jika pada peta jarak kedua titik tersebut adalah 15 cm, maka skala peta tersebut adalah ….","1 : 25.000","1 : 35.000","1 : 30.000","1 : 45.000",2,"4,5 km = 450.000 cm. 450.000 : 15 = 30.000, jadi skala 1 : 30.000."],
+["Dalam gambar berskala 1 : 40, luas sebuah persegi 36 cm². Luas persegi sebenarnya adalah ….","4,76 m²","57,6 m²","5,76 m²","6,76 m²",2,"Luas sebenarnya = 36 x 40 x 40 = 57.600 cm² = 5,76 m²."],
+["Denah lapangan sekolah berukuran 12 cm x 6 cm. Jika keliling lapangan sebenarnya 90 meter, maka ukuran lapangan sebenarnya adalah ….","25 m x 20 m","36 m x 12 m","40 m x 20 m","30 m x 15 m",3,"Keliling denah = 2 x (12 + 6) = 36 cm. 90 m = 9.000 cm. Skala = 36 : 9.000 = 1 : 250. Panjang = 12 x 250 = 3.000 cm = 30 m. Lebar = 6 x 250 = 1.500 cm = 15 m."],
+["Gambar berikut merupakan denah kantor dengan skala 1 : 500. Luas kantor sebenarnya adalah ….","500 m²","550 m²","600 m²","525 m²",3,"Panjang denah = 2 + 3 + 2 = 7 cm, lebar = 2 + 1 = 3 cm. Luas denah = 21 cm². Luas sebenarnya = 21 x 500 x 500 = 5.250.000 cm² = 525 m².",DENAH]
+];
+// uraian: [soal, [jawaban diterima], pembahasan]
+var IS=[
+["Suatu perjalanan dapat ditempuh dalam waktu 6 jam dengan kecepatan rata-rata 90 km/jam. Jika pengemudi mengemudikan kendaraan dengan kecepatan rata-rata 45 km/jam, tentukan waktu tempuh perjalanan tersebut! (Tulis langkah pengerjaan, lalu isi jawaban akhir dalam jam.)",["12","12jam"],"Jarak = 6 x 90 = 540 km. Waktu = 540 : 45 = 12 jam. (Atau berbalik nilai: 90 : 45 = 2 kali lebih lambat, jadi 6 x 2 = 12 jam.)"]
+];
+var N=PG.length,T=N+IS.length;
+var KEY='cbt-asas-perbandingan-k7-v1',DUR=90*60;
+var S=load()||{nama:'',sekolah:'',start:0,pg:{},is:{},lk:{},done:false,res:null};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function norm(s){return String(s||'').toLowerCase().replace(/[\s\.]/g,'').replace(/(jam|km)/g,'')}
+var L='ABCD',tick=null;
+
+function build(){
+  var h='';
+  PG.forEach(function(p,i){
+    h+='<div class="card q" id="q'+i+'"><div class="t">'+(i+1)+'. '+p[0]+'</div>'+(p[7]||'');
+    for(var k=0;k<4;k++)h+='<label class="opt"><input type="radio" name="p'+i+'" value="'+k+'"><span><b>'+L[k]+'.</b> '+p[k+1]+'</span></label>';
+    h+='</div>';
+  });
+  IS.forEach(function(s,j){
+    h+='<div class="card q" id="q'+(N+j)+'"><div class="t">'+(N+1+j)+'. (Uraian) '+s[0]+'</div>'+
+    '<label>Langkah pengerjaan</label><textarea id="lk'+j+'" rows="4" placeholder="Tulis langkah-langkahmu"></textarea>'+
+    '<label style="display:block;margin-top:8px">Jawaban akhir (jam)</label><input type="text" id="is'+j+'" placeholder="Contoh: 5" autocomplete="off"></div>';
+  });
+  $('qs').innerHTML=h;
+  var nv='';for(var i=0;i<T;i++)nv+='<a href="#q'+i+'" id="n'+i+'">'+(i+1)+'</a>';
+  $('nav').innerHTML=nv;
+  document.querySelectorAll('input[type=radio]').forEach(function(r){
+    r.addEventListener('change',function(){S.pg[r.name.slice(1)]=+r.value;save();mark()});
+  });
+  IS.forEach(function(s,j){
+    $('is'+j).addEventListener('input',function(){S.is[j]=this.value;save();mark()});
+    $('lk'+j).addEventListener('input',function(){S.lk[j]=this.value;save()});
+  });
+}
+function restore(){
+  for(var i in S.pg){var r=document.querySelector('input[name=p'+i+'][value="'+S.pg[i]+'"]');if(r)r.checked=true}
+  for(var j in S.is){$('is'+j).value=S.is[j]}
+  for(var j2 in S.lk){$('lk'+j2).value=S.lk[j2]}
+  mark();
+}
+function answered(){
+  var c=0;
+  for(var i=0;i<N;i++)if(S.pg[i]!==undefined)c++;
+  for(var j=0;j<IS.length;j++)if((S.is[j]||'').trim())c++;
+  return c;
+}
+function mark(){
+  for(var i=0;i<N;i++)$('n'+i).className=S.pg[i]!==undefined?'done':'';
+  for(var j=0;j<IS.length;j++)$('n'+(N+j)).className=(S.is[j]||'').trim()?'done':'';
+  var c=answered();
+  $('prog').textContent='Terjawab: '+c+'/'+T;
+  $('warn').textContent=c<T?'Masih ada '+(T-c)+' soal belum dijawab.':'Semua soal sudah dijawab.';
+}
+function fmt(t){var m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function runTimer(){
+  function up(){
+    var left=DUR-Math.floor((Date.now()-S.start)/1000);
+    if(left<=0){$('timer').textContent='00:00';clearInterval(tick);finish(true);return}
+    $('timer').textContent=fmt(left);
+    $('timer').className=left<300?'low':'';
+  }
+  up();tick=setInterval(up,1000);
+}
+function isOk(j){var a=norm(S.is[j]);return !!a&&IS[j][1].some(function(x){return norm(x)===a})}
+function grade(){
+  var pgOk=0,uOk=0;
+  PG.forEach(function(p,i){if(S.pg[i]===p[5])pgOk++});
+  IS.forEach(function(s,j){if(isOk(j))uOk++});
+  return {pgOk:pgOk,isOk:uOk,skor:pgOk*4+uOk*20};
+}
+function finish(auto){
+  if(S.done&&S.res){showResult();return}
+  if(!auto){
+    var c=answered();
+    if(c<T&&!confirm('Masih ada '+(T-c)+' soal kosong. Tetap simpan dan lihat nilai?'))return;
+  }
+  clearInterval(tick);
+  S.res=grade();S.done=true;S.saveAt=new Date().toLocaleString('id-ID');
+  S.ok=save();
+  showResult();
+}
+function showResult(){
+  $('exam').className='hide';$('bar').className='hide';$('start').className='hide';$('result').className='';
+  var r=S.res;
+  $('skor').textContent=r.skor;
+  $('rinci').innerHTML=esc(S.nama)+' · '+esc(S.sekolah)+'<br>PG benar '+r.pgOk+'/'+N+' (x4 = '+r.pgOk*4+') · Uraian benar '+r.isOk+'/'+IS.length+' (x20 = '+r.isOk*20+')';
+  $('saved').textContent=S.ok===false?'⚠ Penyimpanan di perangkat gagal. Kirim nilai ke WhatsApp atau cetak PDF.':'✔ Jawaban dan nilai berhasil disimpan ('+S.saveAt+')';
+  var h='';
+  PG.forEach(function(p,i){
+    var u=S.pg[i],ok=u===p[5];
+    h+='<div class="card"><div class="t">'+(i+1)+'. '+p[0]+' <span class="badge" style="background:'+(ok?'#16a34a':'#dc2626')+'">'+(ok?'Benar':(u===undefined?'Kosong':'Salah'))+'</span></div>'+(p[7]||'');
+    for(var k=0;k<4;k++){
+      var c='opt'+(k===p[5]?' right':(k===u?' wrong':''));
+      h+='<div class="'+c+'"><span><b>'+L[k]+'.</b> '+p[k+1]+(k===u?' (jawabanmu)':'')+'</span></div>';
+    }
+    h+='<div class="exp">'+p[6]+'</div></div>';
+  });
+  IS.forEach(function(s,j){
+    var ok=isOk(j);
+    h+='<div class="card"><div class="t">'+(N+1+j)+'. (Uraian) '+s[0]+' <span class="badge" style="background:'+(ok?'#16a34a':'#dc2626')+'">'+(ok?'Benar':'Salah')+'</span></div>'+
+    '<div>Langkahmu: '+(esc(S.lk[j])||'(kosong)').replace(/\n/g,'<br>')+'</div>'+
+    '<div>Jawabanmu: <b>'+(esc(S.is[j])||'(kosong)')+'</b></div><div>Kunci: <b>'+s[1][0]+' jam</b></div><div class="exp">'+s[2]+'</div></div>';
+  });
+  $('review').innerHTML=h;
+}
+$('btnStart').onclick=function(){
+  var n=$('nama').value.trim(),s=$('sekolah').value.trim();
+  if(!n||!s){alert('Isi nama dan kelas/sekolah dulu ya.');return}
+  S={nama:n,sekolah:s,start:Date.now(),pg:{},is:{},lk:{},done:false,res:null};save();begin();
+};
+function begin(){
+  $('start').className='hide';$('exam').className='';$('bar').className='';
+  $('who').textContent=S.nama;
+  build();restore();runTimer();
+}
+$('btnSave').onclick=function(){finish(false)};
+$('btnP0').onclick=function(){var t='Halo Miss Rahma, saya '+(S.nama||'-')+' ('+(S.sekolah||'-')+') sudah mengerjakan CBT Latihan ASAS Perbandingan Kelas VII dengan nilai '+(S.res?S.res.skor:'-')+'. Saya ingin latihan soal lainnya.';window.open('https://wa.me/6289663877770?text='+encodeURIComponent(t),'_blank','noopener')};
+$('btnP1').onclick=function(){window.open('https://damping.asia','_blank','noopener')};
+$('btnWA').onclick=function(){
+  var r=S.res,t='*Hasil CBT Latihan ASAS - Perbandingan (Kelas VII)*\nNama: '+S.nama+'\nKelas/Sekolah: '+S.sekolah+'\nPG benar: '+r.pgOk+'/'+N+'\nUraian benar: '+r.isOk+'/'+IS.length+'\n*Nilai: '+r.skor+'*';
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+};
+$('btnReset').onclick=function(){
+  if(confirm('Hapus hasil tersimpan dan mulai dari awal?')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
+};
+if(S.done&&S.res){showResult()}
+else if(S.start&&S.nama){
+  if(Date.now()-S.start>=DUR*1000){finish(true)}else begin();
+}
+</script>
+</body>
+</html>
